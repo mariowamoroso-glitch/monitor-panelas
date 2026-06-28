@@ -125,9 +125,9 @@ tr.tr td:first-child{font-weight:800;color:#FB923C}
       <canvas id="csellers" height="260"></canvas>
     </div>
     <div class="cbox">
-      <h3>Top Sellers Tuut · Vendas R$</h3>
-      <p class="csub">Evolução mensal dos principais sellers Tuut (via Anúncios)</p>
-      <canvas id="ctuutsellevo" height="260"></canvas>
+      <h3>Sellers Tuut · Evolução</h3>
+      <p class="csub">Nº de sellers ativos vendendo Tuut por mês</p>
+      <canvas id="ctuutsellers" height="260"></canvas>
     </div>
   </div>
 
@@ -254,7 +254,7 @@ function render(){
   pnote.style.display=cur.partial?'':'none';
   if(cur.partial)pnote.textContent='* '+cur.label+' parcial (dia '+cur.day+')';
   document.getElementById('klabel').textContent='Tuut · '+cur.label+(cur.partial?'*':'');
-  renderKPIs(cur,prv);renderShare();renderEvo();renderMekko(cur);renderBar(cur);renderSellersEvo();renderSellers(cur);renderTuutSellEvo();renderTable(cur);
+  renderKPIs(cur,prv);renderShare();renderEvo();renderMekko(cur);renderBar(cur);renderSellersEvo();renderSellers(cur);renderTuutSellers();renderTable(cur);
 }
 
 function renderPills(){
@@ -471,35 +471,24 @@ function renderSellersEvo(){
         x:{grid:{display:false},ticks:{font:{size:11}}}}}});
 }
 
-function renderTuutSellers(){}
-const TSC={"BRIGIDE'S STORE":"#FB923C","SHOP GRA":"#3B82F6","ATOZ GG":"#8B5CF6","MAGAZINE DAS PANELAS":"#10B981","ELETROHOME":"#F59E0B"};
-function renderTuutSellEvo(){
-  const ctx=document.getElementById('ctuutsellevo').getContext('2d');
-  if(CH.tuutsellevo)CH.tuutsellevo.destroy();
-  const td=TUUT_SELLERS_DATA;
-  CH.tuutsellevo=new Chart(ctx,{type:'line',
-    data:{labels:td.labels,datasets:td.top_names.map(nm=>({
-      label:nm,
-      data:td.line[nm],
-      borderColor:TSC[nm]||'#94A3B8',
-      backgroundColor:'transparent',
-      borderWidth:nm==="BRIGIDE'S STORE"?3:1.5,
-      pointRadius:5,tension:.3,spanGaps:true,
-      datalabels:{
-        display:nm==="BRIGIDE'S STORE",
-        color:'#C2410C',font:{size:9,weight:'700'},
-        formatter:v=>v?'R$'+v+'M':null,
-        anchor:'top',align:'top',offset:3
-      }
-    }))},
-    options:{
-      plugins:{legend:{position:'bottom',labels:{font:{size:10},padding:8,usePointStyle:true}}},
-      scales:{
-        y:{ticks:{callback:v=>'R$'+v+'M',font:{size:10}},grid:{color:'#F1F5F9'}},
-        x:{grid:{display:false},ticks:{font:{size:11}}}
-      }
-    }
-  });
+function renderTuutSellers(){
+  const ctx=document.getElementById('ctuutsellers').getContext('2d');
+  if(CH.tuutsell)CH.tuutsell.destroy();
+  CH.tuutsell=new Chart(ctx,{type:'bar',
+    data:{
+      labels:TUUT_SELLERS_EVO.map(m=>m.label+(m.partial?'*':'')),
+      datasets:[{
+        data:TUUT_SELLERS_EVO.map(m=>m.count),
+        backgroundColor:TUUT_SELLERS_EVO.map(m=>m.partial?'#FDBA74':'#FB923C'),
+        borderRadius:6,
+        datalabels:{display:true,color:'#334155',font:{size:12,weight:'700'},
+          formatter:v=>v+' sellers',anchor:'end',align:'top',offset:4}
+      }]
+    },
+    options:{layout:{padding:{top:30}},
+      plugins:{legend:{display:false},datalabels:{}},
+      scales:{y:{min:0,ticks:{stepSize:5,font:{size:11}},grid:{color:'#F1F5F9'}},
+        x:{grid:{display:false},ticks:{font:{size:11}}}}}});
 }
 
 function sf(f,btn){TF=f;document.querySelectorAll('.fbtn').forEach(b=>b.classList.remove('active'));btn.classList.add('active');renderTable(state.months[state.curIdx]);}
